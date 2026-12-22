@@ -1,0 +1,8 @@
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"
+
+# Runs the pages and the maths solver, instead of serving the build as plain files.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
