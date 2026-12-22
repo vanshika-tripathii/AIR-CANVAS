@@ -1,0 +1,7 @@
+[build]
+  # The Next.js app lives in web/; the Python files at the root are a separate desktop app.
+  base = "web"
+  # Installs first because deploys run through the Netlify CLI do not install packages themselves.
+  command = "npm ci && npm run build"
+  # Relative to base, so this is web/.next.
+  publish = ".next"
