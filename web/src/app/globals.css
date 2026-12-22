@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-page: #07080a;
+  --color-surface: #15171b;
+  --color-soft: #252930;
+    --color-ink: #eef1f5;
+  --color-muted: #9aa3b0;
+  --color-accent: #ffb45c;
+  --color-warn: #ffa198;
+  --font-sans: var(--font-archivo);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* On computers, everything scales with the window, so the layout keeps its proportions. */
+@media (min-width: 64rem) {
+  html {
+    font-size: clamp(84%, min(1.12vw, 2.02vh), 150%);
+  }
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-archivo), sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* Wide letters for the big title, like film credits. */
+  .title {
+    font-stretch: 125%;
+    @apply leading-none font-medium tracking-[-0.035em];
+  }
+  /* The camera and both canvases share this box. It always covers the window, cropping what doesn't fit. */
+  .stage {
+    @apply absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2;
+    width: max(100vw, 100dvh * var(--aspect));
+    aspect-ratio: var(--aspect);
+  }
+  /* Surfaces that float over the camera. */
+  .float {
+    @apply rounded-xl bg-surface;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  }
+  /* Darkens the camera behind the controls, so they need no panel. */
+  .scrim-top {
+    background: linear-gradient(
+      rgb(7 8 10 / 0.9),
+      rgb(7 8 10 / 0.78) 25%,
+      rgb(7 8 10 / 0.56) 45%,
+      rgb(7 8 10 / 0.28) 66%,
+      rgb(7 8 10 / 0.08) 86%,
+      transparent
+    );
+  }
+  .tool {
+    @apply flex min-w-14 cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 py-1 text-xs font-medium whitespace-nowrap transition-[scale] duration-200 xl:min-w-16;
+  }
+  .disc {
+    @apply grid size-12 place-items-center rounded-full bg-black/45;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tool:is(:hover, [data-hover]) .disc {
+    @apply bg-ink text-page;
+    box-shadow: 0 0 0 5px rgb(255 255 255 / 0.18);
+  }
+  .tool:active:not(:disabled) {
+    scale: 0.94;
+  }
+  .tool[aria-pressed="true"]:not(.swatch) .disc {
+    @apply bg-accent text-page;
+  }
+  .tool:disabled {
+    @apply cursor-not-allowed text-ink/45;
+  }
+  .tool:disabled:not(.tool-main) .disc {
+    @apply bg-black/30 text-ink/45;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+  /* Each icon hints at what its button does. */
+  .tool svg {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tool:is(:hover, [data-hover]):not(:disabled) {
+    & [data-icon="undo"] {
+      transform: translateX(-2px) rotate(-18deg);
+    }
+    & [data-icon="redo"] {
+      transform: translateX(2px) rotate(18deg);
+    }
+    & [data-icon="clear"] {
+      transform: rotate(-10deg);
+    }
+    & [data-icon="save"] {
+      transform: translateY(2px);
+    }
+    & [data-icon="shapes"],
+    & [data-icon="solve"] {
+      transform: scale(1.14);
+    }
+  }
+  .swatch .disc span {
+    @apply block size-7 rounded-full transition-[scale] duration-300;
+  }
+  .swatch[aria-pressed="true"] .disc {
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+  .swatch:is(:hover, [data-hover]) .disc {
+    @apply bg-black/45;
+  }
+  .swatch:is(:hover, [data-hover]) .disc span {
+    scale: 1.14;
+  }
+  .tool-stop:is(:hover, [data-hover]) .disc {
+    @apply bg-warn;
+  }
+  .tool-main .disc {
+    @apply bg-ink text-page;
+  }
+  .start {
+    @apply inline-flex h-14 min-w-56 cursor-pointer items-center justify-center gap-3 rounded-full bg-ink px-8 text-base font-semibold tracking-tight text-page disabled:cursor-wait;
+    box-shadow: 0 0 0 0 rgb(255 255 255 / 0.14);
+    transition: background-color 0.2s, scale 0.2s, box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .start:hover:not(:disabled) {
+    @apply bg-white;
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.14);
+  }
+  .start:active:not(:disabled) {
+    scale: 0.97;
+  }
+  .gestures {
+    @apply relative grid w-full max-w-3xl grid-cols-4 justify-self-center rounded-2xl p-1.5 xl:w-3xl;
+    background: linear-gradient(rgb(28 32 39 / 0.82), rgb(14 16 20 / 0.82));
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 0 0 1px rgb(255 255 255 / 0.07), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+  }
+  .gesture {
+    @apply flex w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-center text-ink/65 transition-colors duration-300 hover:text-ink sm:flex-row sm:justify-start sm:gap-3.5 sm:px-4 sm:py-3 sm:text-left;
+  }
+  .gesture:is([aria-pressed="true"], [data-on]) {
+    @apply text-ink;
+  }
+  /* The highlight behind the active gesture. */
+  .glide {
+    @apply absolute top-1.5 bottom-1.5 left-1.5 rounded-xl;
+    width: calc((100% - 0.75rem) / 4);
+    transform: translateX(calc(var(--index) * 100%));
+    transition: transform 0.6s cubic-bezier(0.3, 1.25, 0.4, 1);
+    background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+  .glide rect {
+    x: 0.75px;
+    y: 0.75px;
+    width: calc(100% - 1.5px);
+    height: calc(100% - 1.5px);
+    rx: calc(0.75rem - 0.75px);
+    stroke: var(--color-accent);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 5px rgb(255 180 92 / 0.55));
+  }
+  .trace {
+    animation: trace linear both;
+  }
+  .spinner {
+    @apply size-5 shrink-0 animate-spin rounded-full border-3 border-current border-r-transparent;
+  }
+  .rise {
+    animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes trace {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 1 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace,
+  .rise {
+    animation: none;
+  }
+  .glide {
+    transition: none;
+  }
+}
